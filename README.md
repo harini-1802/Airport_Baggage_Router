@@ -1,86 +1,101 @@
-# Airport Luggage Conveyor DSA Project
+# Airport Luggage Conveyor Simulator
 
-A small C11 terminal simulator for routing checked luggage through airport conveyors. The project demonstrates an array-backed conveyor registry, linked-list FIFO queues, greedy least-load routing, and explicit unavailable states.
+A data structures and algorithms project in C that models luggage routing across airport conveyor belts. It includes a command-line simulator and a separate browser-based visual demo.
 
-## Scenarios and algorithm
+## Features
 
-- A conveyor can be **available**, **under maintenance**, or **assigned to another flight**.
-- A new bag is sent to the available conveyor with the fewest queued bags. Ties go to the first conveyor in registry order.
-- Each conveyor has its own FIFO queue, so bags on that conveyor are processed in arrival order.
-- A conveyor in maintenance or assigned to a flight is never selected for new bags or processing.
-- `assign` records that a conveyor belongs to another flight. `release` makes it available again. Maintenance remains in force until explicitly switched off.
+- Add conveyors and change their status.
+- Mark a conveyor as available, under maintenance, or reserved for another flight.
+- Route each new bag to the available conveyor with the shortest queue.
+- Process bags in arrival order on each conveyor.
+- Explore the system with interactive terminal commands or the visual frontend.
 
-The routing scan takes O(C) time for C conveyors. Queue insertion/removal is O(1); queue storage grows with the number of bags (limited in this simulator by available memory and bag ID length).
+## Data structures and algorithm
 
-## Repository layout
+The conveyor registry is a fixed-size array (up to 16 conveyors). Each conveyor has its own linked-list FIFO queue.
 
-```text
-airport-luggage-conveyor-dsa/
-├── include/
-│   ├── airport.h       Airport-level API and state
-│   ├── bag_queue.h     Linked FIFO queue declarations
-│   └── conveyor.h      Conveyor state and registry declarations
-├── src/
-│   ├── airport.c       Routing, processing, and status display
-│   ├── bag_queue.c     Queue operations and memory cleanup
-│   ├── conveyor.c      Conveyor registration and status changes
-│   └── main.c          Demo and interactive command-line interface
-├── tests/
-│   └── test_airport.c  FIFO and availability scenario checks
-├── Makefile
-└── README.md
-```
+When a bag arrives, the router scans the registry, skips conveyors under maintenance or reserved for another flight, and chooses the eligible conveyor with the fewest queued bags. If queue lengths tie, it chooses the conveyor that appears first in the array.
 
-## Build and run
+| Operation | Data structure / approach | Time |
+|---|---|---:|
+| Find least-loaded available conveyor | Linear scan of conveyor array | O(C) |
+| Add a bag to a conveyor | Linked-list queue, enqueue at rear | O(1) |
+| Process a bag from a conveyor | Linked-list queue, dequeue at front | O(1) |
+| Select a conveyor to process next | Linear scan of conveyor array | O(C) |
 
-Requires a C11 compiler. On Linux/macOS, install `make` and GCC or Clang, then run from this folder:
+C is the number of conveyors.
 
-```sh
-make
-./airport_sim --demo
+## Build and run the C program
+
+You need GCC or Clang with C11 support. Open this folder in VS Code and use its integrated terminal.
+
+### Windows with GCC
+
+~~~powershell
+gcc -std=c11 -Wall -Wextra -Wpedantic -Iinclude src/main.c src/airport.c src/bag_queue.c src/conveyor.c -o airport_sim.exe
+~~~
+
+Run the interactive simulator:
+
+~~~powershell
+.\airport_sim.exe
+~~~
+
+Run the fixed C terminal demo:
+
+~~~powershell
+.\airport_sim.exe --demo
+~~~
+
+### Linux or macOS
+
+~~~sh
+gcc -std=c11 -Wall -Wextra -Wpedantic -Iinclude src/main.c src/airport.c src/bag_queue.c src/conveyor.c -o airport_sim
 ./airport_sim
-```
+~~~
 
-On Windows with MinGW-w64/MSYS2, run `make` and `./airport_sim.exe --demo`. With a compiler but no Make, build manually:
+Use ./airport_sim --demo to run the fixed C terminal demo.
 
-```sh
-cc -std=c11 -Wall -Wextra -Wpedantic -Iinclude src/main.c src/airport.c src/bag_queue.c src/conveyor.c -o airport_sim
-```
+## Interactive terminal commands
 
-The no-argument run starts the interactive simulator with C1, C2, and C3. Type `help` for commands. Example:
+The C simulator starts with conveyors C1, C2, and C3. Type help to see all commands. Example:
 
-```text
+~~~text
 maintenance C2 on
 assign C3 FLIGHT-88
 bag BAG-101 FLIGHT-12
 status
 process
+maintenance C2 off
+release C3
 quit
-```
+~~~
 
-The `bag` command accepts a flight ID as intake context, but this simplified demo does not store or use it for routing; bags go to the least-loaded available conveyor. A real airport system could route only to conveyors assigned to the matching flight.
+The bag command accepts a flight ID as intake context. This version does not use that ID to match a bag to a flight; it routes to the least-loaded available conveyor.
 
-## Implementation and testing plan
+## Visual frontend
 
-1. Define conveyor states and a fixed-capacity registry; reject duplicate IDs and capacity overflow.
-2. Implement a linked-list FIFO queue with enqueue, dequeue, peek, and clear.
-3. Add least-queued eligible routing and keep each conveyor's displayed queue count synchronized with its queue.
-4. Add maintenance and flight assignment controls; verify unavailable conveyors cannot receive or process bags.
-5. Run the demo to inspect the maintenance/assigned scenario.
-6. Build and run the focused checks with `make test`. They check FIFO order, routing around both unavailable states, and recovery operations.
-7. Try the interactive commands to explore ties, no-eligible-conveyor behavior, and status changes.
+Open frontend/index.html with VS Code's Live Server extension. Click **Run fixed demo** to play the automatic walkthrough: five bags are routed one at a time across three belts, with queue priorities, a flight reservation and release, and FIFO processing explained on screen. Pause, resume, or replay the walkthrough.
 
-To compile and run tests manually, use:
+The frontend also has manual controls for adding conveyors, changing maintenance or flight assignments, routing bags, and processing them. It is a standalone browser simulation and does not connect to the C program.
 
-```sh
-cc -std=c11 -Wall -Wextra -Wpedantic -Iinclude tests/test_airport.c src/airport.c src/bag_queue.c src/conveyor.c -o test_airport
+## Tests
+
+Build and run the C checks from this folder:
+
+~~~sh
+gcc -std=c11 -Wall -Wextra -Wpedantic -Iinclude tests/test_airport.c src/airport.c src/bag_queue.c src/conveyor.c -o test_airport
 ./test_airport
-```
+~~~
 
-## Suggested GitHub steps
+On Windows, use -o test_airport.exe and run .\test_airport.exe.
 
-1. Create a public or private repository named `airport-luggage-conveyor-dsa`.
-2. Put the contents of this folder at the repository root.
-3. In a terminal in the folder, run `git init`, `git add .`, and `git commit -m "Add airport conveyor DSA simulator"`.
-4. Add the GitHub repository as `origin`, then push the initial branch using GitHub's suggested commands.
-5. Keep future changes small: implement one feature, run `make test`, then commit with a clear message.
+## Project structure
+
+~~~text
+include/   Public data structures and function declarations
+src/       C implementation and command-line interface
+tests/     Queue and conveyor availability checks
+frontend/  Standalone browser-based simulator
+Makefile   Optional build shortcuts
+~~~
