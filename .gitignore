@@ -1,0 +1,4 @@
+airport_sim
+test_airport
+*.o
+*.exe

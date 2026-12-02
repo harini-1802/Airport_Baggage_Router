@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3efe4">
+  <title>Gate 05 · Baggage Control</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="theme.css">
+</head>
+<body>
+  <div class="shell">
+    <aside class="rail">
+      <a class="brand" href="#" aria-label="Gate 05 home"><span class="brand-mark">05</span><span>GATE<span class="brand-word">05</span></span></a>
+      <div class="rail-label">OPERATIONS</div>
+      <a class="nav-item active" href="#control"><span class="nav-icon">◈</span> Live control</a>
+      <a class="nav-item" href="#conveyors"><span class="nav-icon">▤</span> Conveyors <span class="nav-count" id="nav-count">0</span></a>
+      <a class="nav-item" href="#activity"><span class="nav-icon">◷</span> Activity log</a>
+      <div class="rail-bottom"><span class="live-dot"></span><div><b>System online</b><small>LOCAL SIMULATION</small></div></div>
+    </aside>
+
+    <main id="control">
+      <header class="topbar"><div class="crumb">AIRPORT OPS <span>/</span> BAGGAGE CONTROL</div><div class="top-right"><span class="clock" id="clock">LOCAL · 00:00:00</span><span class="avatar">AT</span></div></header>
+      <section class="intro"><div><div class="eyebrow"><span class="live-dot"></span> TERMINAL 01 <span class="eyebrow-sep">/</span> BAGGAGE OPERATIONS</div><h1>Baggage control<span class="title-period">.</span></h1><p>Three belts. Five bags. One smart routing system.</p></div><button class="button button-demo" id="demo-button"><span>▶</span> Run fixed demo</button></section>
+
+      <section class="metrics" aria-label="System overview">
+        <article class="metric-card"><span class="metric-label">TOTAL CONVEYORS</span><strong id="metric-conveyors">0</strong><span class="metric-foot"><i class="metric-icon blue">▤</i> Active infrastructure</span></article>
+        <article class="metric-card"><span class="metric-label">BAGS IN SYSTEM</span><strong id="metric-bags">0</strong><span class="metric-foot"><i class="metric-icon violet">◉</i> Waiting to route</span></article>
+        <article class="metric-card"><span class="metric-label">READY TO ROUTE</span><strong id="metric-ready">0</strong><span class="metric-foot"><i class="metric-icon green">↗</i> Available conveyors</span></article>
+        <article class="metric-card"><span class="metric-label">PROCESSED TODAY</span><strong id="metric-processed">0</strong><span class="metric-foot"><i class="metric-icon amber">✓</i> Bags delivered</span></article>
+      </section>
+
+      <section class="film-panel" id="film-panel" aria-live="polite">
+        <div class="film-head"><div><div class="section-kicker">THE ALGORITHM · IN MOTION</div><h2>Flight 05 · live walkthrough</h2></div><div class="film-controls"><span class="film-progress" id="film-progress">READY TO PLAY</span><button class="film-control" id="pause-demo" disabled>Ⅱ Pause</button></div></div>
+        <div class="film-layout"><div class="film-story"><div class="story-index"><span id="story-number">00</span><i>/</i><span id="story-total">12</span></div><div class="story-label" id="story-label">FIXED SCENARIO</div><h3 id="story-title">Watch the routing logic work.</h3><p id="story-copy">Press Run fixed demo. Bags arrive one at a time; each decision shows which belts qualify and why the chosen belt wins.</p><div class="story-concept"><span class="concept-mark">i</span><span id="story-concept">DATA STRUCTURE · ARRAY OF CONVEYORS + ONE FIFO QUEUE PER BELT</span></div></div><div class="priority-board"><div class="priority-heading"><div><span class="board-kicker">ROUTING DECISION</span><strong id="priority-title">Priority ranking snapshot</strong></div><span class="rule-chip">LOWEST QUEUE WINS</span></div><div class="priority-list" id="priority-list"><div class="priority-empty">The next bag's eligible belts and queue lengths will appear here.</div></div><div class="tie-note" id="tie-note"><b>RULE</b><span>Maintenance and reserved belts are skipped. Equal queue lengths break by conveyor order.</span></div></div></div>
+        <div class="film-progress-track"><span id="film-progress-fill"></span></div>
+      </section>
+
+      <div class="section-heading" id="conveyors"><div><div class="section-kicker">THE FLOOR</div><h2>Conveyor network <span id="conveyor-total" class="subtle-count">0 units</span></h2></div><button class="button button-outline" id="add-conveyor">＋ Add conveyor</button></div>
+      <section class="conveyor-grid" id="conveyor-grid" aria-live="polite"></section>
+
+      <section class="lower-grid">
+        <article class="panel routing-panel"><div class="panel-head"><div><div class="section-kicker">SMART ROUTING</div><h2>Send a bag</h2></div><span class="algo-tag"><span>✳</span> LEAST-LOAD ALGORITHM</span></div>
+          <form id="bag-form" class="bag-form"><label>BAG TAG<input name="bag" placeholder="e.g. BAG-2048" maxlength="31" required></label><label>FLIGHT NUMBER<input name="flight" placeholder="e.g. AF-042" maxlength="23" required></label><button class="button button-primary" type="submit">Route bag <span>↗</span></button></form>
+          <div class="routing-note"><span>ⓘ</span><span>Routes to the available conveyor with the fewest bags. Ties go to the first conveyor in the list.</span></div>
+        </article>
+        <article class="panel activity-panel" id="activity"><div class="panel-head"><div><div class="section-kicker">LIVE FEED</div><h2>Activity log</h2></div><button class="text-button" id="clear-log">Clear</button></div><div class="activity-list" id="activity-list"></div></article>
+      </section>
+      <footer><span>GATE 05 <b>·</b> BAGGAGE OPERATIONS SIMULATOR</span><span>ARRAY REGISTRY <b>·</b> FIFO QUEUES <b>·</b> GREEDY ROUTING</span></footer>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  <dialog id="conveyor-dialog"><form method="dialog" id="conveyor-form"><div class="dialog-top"><div><div class="section-kicker">INFRASTRUCTURE</div><h2>Add conveyor</h2></div><button class="close-button" value="cancel" aria-label="Close">×</button></div><label>CONVEYOR ID<input name="id" placeholder="e.g. C4" maxlength="23" required></label><div class="dialog-actions"><button class="button button-outline" value="cancel">Cancel</button><button class="button button-primary" value="default">Add unit <span>＋</span></button></div></form></dialog>
+  <script src="app.js"></script>
+  <script src="fixed-demo.js"></script>
+</body>
+</html>
